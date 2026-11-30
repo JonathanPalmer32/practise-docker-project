@@ -2,4 +2,6 @@ node_modules/
 vendor/
 .env
 .idea/
-.vscode/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
