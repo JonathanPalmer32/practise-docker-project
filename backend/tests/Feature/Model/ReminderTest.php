@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Model\ReminderTest;
+namespace Tests\Feature\Model;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;

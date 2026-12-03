@@ -10,7 +10,7 @@ use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 use Nuwave\Lighthouse\Testing\MakesGraphQLRequests;
 
-class viewReminderTest extends TestCase
+class ViewReminderTest extends TestCase
 {
 
     use RefreshDatabase, MakesGraphQLRequests;
