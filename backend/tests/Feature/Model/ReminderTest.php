@@ -1,13 +1,13 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Model\ReminderTest;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 use App\Models\Reminder;
 
-class ReminderScopeTest extends TestCase
+class ReminderTest extends TestCase
 {
     use RefreshDatabase;
 
