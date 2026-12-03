@@ -1,41 +1,28 @@
-"A datetime string with format `Y-m-d H:i:s`, e.g. `2018-05-23 13:43:32`."
-scalar DateTime @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\DateTime")
+scalar DateTime
+    @scalar(class: "Nuwave\\Lighthouse\\Schema\\Types\\Scalars\\DateTime")
 
-"Indicates what fields are available at the top level of a query operation."
-type Query {
-    "Find a single user by an identifying attribute."
-    user(
-      "Search by primary key."
-      id: ID @eq @rules(apply: ["prohibits:email", "required_without:email"])
-
-      "Search by email address."
-      email: String @eq @rules(apply: ["prohibits:id", "required_without:id", "email"])
-    ): User @find
-
-    "List multiple users."
-    users(
-      "Filters by name. Accepts SQL LIKE wildcards `%` and `_`."
-      name: String @where(operator: "like")
-    ): [User!]! @paginate(defaultCount: 10)
+type Reminder {
+    id: ID!
+    title: String!
+    body: String
+    remindAt: DateTime! @rename(attribute: "remind_at")
+    sentAt: DateTime! @rename(attribute: "sent_at")
+    createdAt: DateTime! @rename(attribute: "created_at")
 }
 
-"Account of a person who uses this application."
-type User {
-    "Unique primary key."
-    id: ID!
+type Query {
+    reminders: [Reminder!]! @guard @whereAuth(relation: "user") @all
+}
 
-    "Non-unique name."
-    name: String!
+type Mutation {
+    createReminder(input: CreateReminderInput! @spread): Reminder!
+        @guard
+        @inject(context: "user.id", name: "user_id")
+        @create
+}
 
-    "Unique email address."
-    email: String!
-
-    "When the email was verified."
-    email_verified_at: DateTime
-
-    "When the account was created."
-    created_at: DateTime!
-
-    "When the account was last updated."
-    updated_at: DateTime!
+input CreateReminderInput {
+    title: String! @rules(apply: ["max:255"])
+    body: String
+    remindAt: DateTime! @rename(attribute: "remind_at")
 }
