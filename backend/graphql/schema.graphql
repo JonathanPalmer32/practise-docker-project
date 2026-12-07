@@ -8,6 +8,7 @@ type Reminder {
     remindAt: DateTime! @rename(attribute: "remind_at")
     sentAt: DateTime! @rename(attribute: "sent_at")
     createdAt: DateTime! @rename(attribute: "created_at")
+    audits: [Audit!]! @morphMany(relation: "audits")
 }
 
 type Query {
@@ -25,4 +26,19 @@ input CreateReminderInput {
     title: String! @rules(apply: ["max:255"])
     body: String
     remindAt: DateTime! @rename(attribute: "remind_at")
+}
+
+type Audit {
+    id: ID!
+    event: String!
+    userId: ID @rename(attribute: "user_id")
+    createdAt: DateTime! @rename(attribute: "created_at")
+    changes: [AuditChange!]!
+        @field(resolver: "App\\GraphQL\\Fields\\AuditChanges")
+}
+
+type AuditChange {
+    field: String!
+    old: String
+    new: String
 }
