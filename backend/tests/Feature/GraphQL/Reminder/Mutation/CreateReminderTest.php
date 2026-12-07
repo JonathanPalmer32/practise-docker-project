@@ -3,6 +3,7 @@
 namespace Tests\Feature\GraphQL\Reminder\Mutation;
 
 use App\Models\User;
+use App\Models\Reminder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Testing\TestResponse;
@@ -16,14 +17,15 @@ class CreateReminderTest extends TestCase
 
     public function test_guest_cannot_create_a_reminder(): void
     {
-        $this->createReminder(
-            [
-                'input' => [
-                    'title' => "Call dentist",
-                    'remindAt' => "2023-01-01 10:00:00"
-                ]
-            ],
-        )
+        $this
+            ->createReminder(
+                [
+                    'input' => [
+                        'title' => "Call dentist",
+                        'remindAt' => "2023-01-01 10:00:00"
+                    ]
+                ],
+            )
             ->assertJsonPath('errors.0.message', 'Unauthenticated.');
     }
 
@@ -31,7 +33,8 @@ class CreateReminderTest extends TestCase
     {
         $user = user::factory()->create();
 
-        $this->actingAs($user)
+        $this
+            ->actingAs($user)
             ->createReminder(
                 [
                     'input' => [
@@ -46,6 +49,27 @@ class CreateReminderTest extends TestCase
             'user_id' => $user->id,
             'title' => "Call dentist",
         ]);
+    }
+
+    public function test_creating_a_reminder_is_audited_with_the_user(): void
+    {
+        $user = User::factory()->create();
+
+        $this
+            ->actingAs($user)
+            ->createReminder([
+                'input' => [
+                    'title' => 'Call dentist',
+                    'remindAt' => '2023-01-01 10:00:00',
+                ],
+            ])
+            ->assertJsonMissingPath('errors');
+
+        $audit = Reminder::firstOrFail()->audits()->firstOrFail();
+
+        $this->assertSame('created', $audit->event);
+        $this->assertSame($user->id, $audit->user_id);
+        $this->assertSame('Call dentist', $audit->new_values['title']);
     }
 
     private function createReminder(array $args): TestResponse
