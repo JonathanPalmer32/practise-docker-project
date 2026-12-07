@@ -5,7 +5,6 @@ namespace Tests\Feature\GraphQL\Reminder\Query;
 use App\Models\Reminder;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 use Nuwave\Lighthouse\Testing\MakesGraphQLRequests;
@@ -13,8 +12,8 @@ use Illuminate\Support\Facades\Log;
 
 class ViewReminderTest extends TestCase
 {
-
-    use RefreshDatabase, MakesGraphQLRequests;
+    use RefreshDatabase;
+    use MakesGraphQLRequests;
 
     public function test_user_only_sees_their_own_reminders(): void
     {

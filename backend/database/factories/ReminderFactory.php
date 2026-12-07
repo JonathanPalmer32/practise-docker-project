@@ -29,11 +29,11 @@ class ReminderFactory extends Factory
 
     public function due(): static
     {
-        return $this->state(fn() => ['remind_at' => now()->subMinute()]);
+        return $this->state(fn () => ['remind_at' => now()->subMinute()]);
     }
 
     public function sent(): static
     {
-        return $this->state(fn() => ['sent_at' => now()]);
+        return $this->state(fn () => ['sent_at' => now()]);
     }
 }

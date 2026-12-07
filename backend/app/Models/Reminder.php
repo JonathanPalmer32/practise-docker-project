@@ -13,7 +13,9 @@ use OwenIt\Auditing\Contracts\Auditable;
 class Reminder extends Model implements Auditable
 {
     /** @use HasFactory<\Database\Factories\ReminderFactory> */
-    use HasFactory, SoftDeletes, AuditableTrait;
+    use HasFactory;
+    use SoftDeletes;
+    use AuditableTrait;
 
     protected $fillable = ['user_id', 'title', 'body', 'remind_at', 'sent_at'];
 

@@ -5,15 +5,14 @@ namespace Tests\Feature\Model;
 use App\Models\Reminder;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 use Nuwave\Lighthouse\Testing\MakesGraphQLRequests;
 
 class ReminderAuditTest extends TestCase
 {
-
-    use RefreshDatabase, MakesGraphQLRequests;
+    use RefreshDatabase;
+    use MakesGraphQLRequests;
 
     public function test_marking_a_reminder_as_sent_is_audited_with_a_user(): void
     {

@@ -5,15 +5,14 @@ namespace Tests\Feature\GraphQL\Reminder\Mutation;
 use App\Models\User;
 use App\Models\Reminder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 use Nuwave\Lighthouse\Testing\MakesGraphQLRequests;
 
-
 class CreateReminderTest extends TestCase
 {
-    use RefreshDatabase, MakesGraphQLRequests;
+    use RefreshDatabase;
+    use MakesGraphQLRequests;
 
     public function test_guest_cannot_create_a_reminder(): void
     {
