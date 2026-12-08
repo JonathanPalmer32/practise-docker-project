@@ -68,6 +68,15 @@
         ],
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
+        ],
+        "stan": "phpstan analyse --memory-limit=2G",
+        "pint:check": "pint --test",
+        "psr:check": "@composer dump-autoload --optimize --strict-psr",
+        "qa": [
+            "@psr:check",
+            "@pint:check",
+            "@stan",
+            "@php artisan test"
         ]
     },
     "extra": {
