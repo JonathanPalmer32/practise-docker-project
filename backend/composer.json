@@ -78,7 +78,9 @@
             "@pint:check",
             "@stan",
             "@php artisan test"
-        ]
+        ],
+        "qa:all": "bash bin/qa-all.sh",
+        "pint:fix": "pint"
     },
     "extra": {
         "laravel": {

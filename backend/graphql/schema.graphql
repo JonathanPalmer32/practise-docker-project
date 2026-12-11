@@ -13,6 +13,8 @@ type Reminder {
 
 type Query {
     reminders: [Reminder!]! @guard @whereAuth(relation: "user") @all
+
+    me: User @auth
 }
 
 type Mutation {
@@ -20,12 +22,31 @@ type Mutation {
         @guard
         @inject(context: "user.id", name: "user_id")
         @create
+
+    register(input: RegisterInput! @spread): User!
+        @field(resolver: "App\\GraphQL\\Mutations\\Register")
+
+    login(input: LoginInput! @spread): User!
+        @field(resolver: "App\\GraphQL\\Mutations\\Login")
+
+    logout: User @guard @field(resolver: "App\\GraphQL\\Mutations\\Logout")
 }
 
 input CreateReminderInput {
     title: String! @rules(apply: ["max:255"])
     body: String
     remindAt: DateTime! @rename(attribute: "remind_at")
+}
+
+input RegisterInput {
+    name: String! @rules(apply: ["max:255"])
+    email: String! @rules(apply: ["email:255", "max:255", "unique:users,email"])
+    password: String! @rules(apply: ["min:12"])
+}
+
+input LoginInput {
+    email: String!
+    password: String!
 }
 
 type Audit {
@@ -41,4 +62,10 @@ type AuditChange {
     field: String!
     old: String
     new: String
+}
+
+type User {
+    id: ID!
+    name: String!
+    email: String!
 }

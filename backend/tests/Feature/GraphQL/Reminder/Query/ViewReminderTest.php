@@ -8,7 +8,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 use Nuwave\Lighthouse\Testing\MakesGraphQLRequests;
-use Illuminate\Support\Facades\Log;
 
 class ViewReminderTest extends TestCase
 {
@@ -21,11 +20,6 @@ class ViewReminderTest extends TestCase
         $user = User::factory()->create();
         Reminder::factory()->for($user)->create();
         Reminder::factory()->create();
-
-        // Log::debug(
-        //     $this->actingAs($user)
-        //         ->reminder()
-        // );
 
         $this->actingAs($user)
             ->reminder()
