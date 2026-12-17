@@ -1,75 +1,36 @@
 # Reminder Notes
 
-Quality Assurance & Formatting
+A web app for creating reminder notes that are emailed to the user.
+Built with Laravel, GraphQL (Lighthouse), Vue 3, Quasar, MariaDB, Nginx and Docker.
 
-Run the full QA suite in the following order:
+## Development commands
 
-PSR-4
-PSR-12
-PHPStan
-PHPUnit
-bash
-docker compose exec app composer qa
+Run these from the repository root.
 
-Run the full test suite and report all issues:
+| Task                                                                                    | Command                                                      |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Run the full quality gate (PSR-4, PSR-12, PHPStan, PHPUnit). Stops at the first failure | `docker compose exec app composer qa`                        |
+| Run every check and report all issues                                                   | `docker compose exec app composer qa:all`                    |
+| Fix code formatting (PSR-12) before committing                                          | `docker compose exec app composer pint:fix`                  |
+| Clear the GraphQL schema cache                                                          | `docker compose exec app php artisan lighthouse:clear-cache` |
 
-bash
-docker compose exec app composer qa:all
+## Authentication
 
-Automatically fix formatting issues before committing:
+Authentication uses Laravel Sanctum's cookie-based SPA flow, exposed through GraphQL mutations (`register`, `login`, `logout`) and a `me` query.
 
-bash
-docker compose exec app composer pint:fix
+- **Session guard:** login and logout use the `web` session guard directly. Lighthouse's docs note that stateful login only works with a session-based guard, and Sanctum's own guard is read-only.
+- **Validation errors:** throwing `ValidationException` returns a proper GraphQL validation error that the frontend (and Regle) can map to form fields.
+- **Login throttling:** attempts are limited per email and IP address, the same approach as Laravel's own login screens.
+- **No account enumeration on login:** a wrong email and a wrong password return the same error, so attackers can't tell which accounts exist. Registration does reveal duplicate emails through the `unique` rule, which is a common trade-off.
+- **Why cookies, not tokens:** session cookies are HttpOnly, so JavaScript can't read them, which limits the damage from XSS. Tokens kept in `localStorage` have no such protection.
 
-GraphQL
+## Auditing
 
-Clear the Lighthouse GraphQL schema cache:
+Model changes are recorded with Laravel Auditing.
 
-bash
-docker compose exec app php artisan lighthouse:clear-cache
+- A new user's audit row has `user_id` null, because the user doesn't exist yet when the `created` event fires. Everything they do afterwards is attributed to them.
 
-Validation errors: Throwing Laravel's ValidationException returns a proper GraphQL validation error. This allows the frontend (including Regle) to map validation errors directly to the relevant form fields.
+## Scope and limitations
 
-Authentication & Security
-
-Session-based authentication
-
-Login and logout use Laravel's web session guard directly.
-
-Lighthouse's documentation notes that stateful login requires a session-based guard. Sanctum's own guard is read-only and is not suitable for handling login directly.
-
-Login throttling
-
-Login attempts are throttled by email address and IP address, following the same general approach as Laravel's built-in authentication screens.
-
-Preventing account enumeration
-
-Both registration and login return the same error message when authentication fails due to an incorrect email or password. This prevents attackers from determining whether an account exists based on login responses.
-
-Registration does reveal duplicate email addresses through Laravel's unique validation rule. This is a common and deliberate trade-off.
-
-Why use cookie sessions instead of tokens?
-
-Cookie-based sessions are HttpOnly, meaning JavaScript cannot access them directly. This helps limit the potential damage caused by cross-site scripting (XSS) attacks.
-
-By comparison, tokens stored in localStorage are accessible to JavaScript and therefore more exposed if an XSS vulnerability exists.
-
-Auditing & Registration
-
-When a new user registers, their initial audit record has a user_id of null.
-
-This is expected behaviour because the user does not exist yet when the model's created event fires.
-
-All subsequent actions are attributed to the newly registered user as normal.
-
-Registration & Future Enhancements
-
-Open registration
-
-Open registration is acceptable for a demonstration project. For a production deployment, registration should be restricted or disabled depending on the application's requirements.
-
-Email verification & password resets
-
-Email verification and password reset functionality are deliberately outside the scope of this step.
-
-Step 7 introduces Mailpit and queued email functionality, making both features natural candidates for future enhancements.
+- **Open registration:** fine for a demo. A real deployment would restrict or disable it.
+- **Email verification and password reset:** deliberately out of scope. They are natural stretch goals once queued mail is in place.
