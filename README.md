@@ -13,6 +13,8 @@ Run these from the repository root.
 | Run every check and report all issues                                                   | `docker compose exec app composer qa:all`                    |
 | Fix code formatting (PSR-12) before committing                                          | `docker compose exec app composer pint:fix`                  |
 | Clear the GraphQL schema cache                                                          | `docker compose exec app php artisan lighthouse:clear-cache` |
+| Inspect jobs                                                                            | `docker compose logs -f queue scheduler`                     |
+| Reload jobs after making changes (they don't hot-reload hence why you must run this)    | `docker compose restart queue`                               |
 
 ## Authentication
 
@@ -34,3 +36,10 @@ Model changes are recorded with Laravel Auditing.
 
 - **Open registration:** fine for a demo. A real deployment would restrict or disable it.
 - **Email verification and password reset:** deliberately out of scope. They are natural stretch goals once queued mail is in place.
+- **Workers don't hot-reload:** queue:work keeps your code in memory. After editing a job or mailable, run docker compose restart queue. The scheduler reads the schedule fresh each minute, so it needs a restart only when you change routes/console.php.
+- **Failed jobs:** after three tries a job lands in the failed_jobs table. Inspect with php artisan queue:failed and retry with php artisan queue:retry all.
+- **Time zones:** everything is stored and compared in UTC. A later improvement is a per-user time zone, with remind_at converted when saved and displayed.
+
+## Potential bugs
+
+- **Mail first, then mark sent** In SendReminderEmail, if sending throws, sent_at stays null and the job retries with backoff, with no lost reminders. The remaining risk is a crash between the two lines, which would resend.
