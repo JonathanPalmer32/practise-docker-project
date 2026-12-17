@@ -50,6 +50,16 @@ services:
     depends_on:
       - app
 
+  frontend:
+    image: node:24-bookworm-slim
+    user: node
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    ports:
+      - "9000:9000"
+    command: npm run dev
+
   db:
     image: mariadb:11
     environment:
