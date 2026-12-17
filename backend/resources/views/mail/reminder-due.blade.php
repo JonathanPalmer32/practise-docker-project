@@ -1,7 +1,7 @@
 <x-mail::message>
 # {{ $reminder->title }}
 
-@if (reminder->body)
+@if ($reminder->body)
 {{ $reminder->body }}
 
 @endif
